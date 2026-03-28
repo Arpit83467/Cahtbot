@@ -1,0 +1,747 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary);background:var(--color-background-tertiary)}
+.app{display:flex;height:100vh;min-height:600px}
+.sidebar{width:56px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;z-index:10}
+.logo{width:32px;height:32px;background:#1a1a2e;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;margin-bottom:12px}
+.nav-btn{width:36px;height:36px;border-radius:8px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);transition:all 0.15s;font-size:16px}
+.nav-btn:hover,.nav-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-btn.active{color:#2563eb}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;padding:0 20px;gap:12px}
+.topbar h1{font-size:16px;font-weight:500}
+.content{flex:1;overflow:auto;padding:24px}
+.btn{padding:7px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;font-size:13px;color:var(--color-text-primary);transition:all 0.15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8}
+.btn-sm{padding:5px 10px;font-size:12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.metric-card{background:var(--color-background-secondary);border-radius:8px;padding:14px}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.metric-val{font-size:22px;font-weight:500}
+.metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500}
+.tag-green{background:#dcfce7;color:#166534}
+.tag-blue{background:#dbeafe;color:#1e40af}
+.tag-orange{background:#fed7aa;color:#9a3412}
+.tag-red{background:#fee2e2;color:#991b1b}
+.tag-purple{background:#ede9fe;color:#5b21b6}
+.badge-live{background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:3px;font-weight:600}
+.input{padding:7px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;width:100%}
+.input:focus{outline:none;border-color:#2563eb}
+select.input{cursor:pointer}
+.page{display:none}
+.page.active{display:block}
+.contact-row{display:grid;grid-template-columns:36px 1fr 100px 100px 140px;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.flow-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:8px;margin-bottom:8px;cursor:pointer;transition:all 0.15s}
+.flow-row:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.inbox-layout{display:grid;grid-template-columns:240px 1fr;gap:0;height:calc(100vh - 52px);overflow:hidden}
+.chat-list{border-right:0.5px solid var(--color-border-tertiary);overflow-y:auto}
+.chat-item{padding:12px 14px;cursor:pointer;border-bottom:0.5px solid var(--color-border-tertiary);transition:background 0.1s}
+.chat-item:hover,.chat-item.active{background:var(--color-background-secondary)}
+.chat-area{display:flex;flex-direction:column}
+.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:65%;padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.5}
+.msg-in{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);align-self:flex-start}
+.msg-out{background:#2563eb;color:#fff;align-self:flex-end}
+.msg-input-bar{padding:12px 16px;border-top:0.5px solid var(--color-border-tertiary);display:flex;gap:8px}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--color-background-primary);border-radius:12px;padding:24px;width:460px;max-width:90vw;border:0.5px solid var(--color-border-tertiary)}
+.modal h2{font-size:16px;font-weight:500;margin-bottom:16px}
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.flow-builder{padding:0}
+.builder-toolbar{padding:12px 20px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:8px;align-items:center;background:var(--color-background-primary)}
+.node{background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);border-radius:10px;padding:12px 16px;margin:8px auto;width:280px;cursor:pointer;position:relative;transition:all 0.15s}
+.node:hover{border-color:#2563eb}
+.node-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:var(--color-text-secondary);font-weight:500}
+.node-body{font-size:13px}
+.node-connector{display:flex;justify-content:center;padding:4px 0}
+.connector-line{width:2px;height:24px;background:var(--color-border-secondary);margin:0 auto}
+.stats-row{display:flex;gap:24px;font-size:13px;color:var(--color-text-secondary)}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:4px}
+.dot-orange{background:#f97316}
+.section-title{font-size:15px;font-weight:500;margin-bottom:12px}
+.channel-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:16px;display:flex;align-items:center;gap:14px}
+.channel-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:#2563eb;border-radius:3px}
+</style>
+
+<div class="app">
+<div class="sidebar">
+  <div class="logo">M</div>
+  <button class="nav-btn active" onclick="nav('dashboard')" title="Dashboard">⌂</button>
+  <button class="nav-btn" onclick="nav('contacts')" title="Contacts">♟</button>
+  <button class="nav-btn" onclick="nav('automation')" title="Automation">⚡</button>
+  <button class="nav-btn" onclick="nav('inbox')" title="Inbox">✉</button>
+  <button class="nav-btn" onclick="nav('broadcast')" title="Broadcast">📣</button>
+  <button class="nav-btn" onclick="nav('channels')" title="Channels">🔗</button>
+  <button class="nav-btn" onclick="nav('settings')" title="Settings">⚙</button>
+</div>
+
+<div class="main">
+<div class="topbar">
+  <h1 id="page-title">Home</h1>
+  <div style="margin-left:auto;display:flex;gap:8px" id="topbar-actions"></div>
+</div>
+
+<div class="content" id="content-area">
+
+<div id="page-dashboard" class="page active">
+  <div style="margin-bottom:24px">
+    <h2 style="font-size:22px;font-weight:500;margin-bottom:4px">Hello, Arpit! 👋</h2>
+    <p style="color:var(--color-text-secondary);font-size:13px">2 connected channels &nbsp;·&nbsp; <span id="total-contacts">10</span> contacts</p>
+  </div>
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="metric-card"><div class="metric-label">Total Contacts</div><div class="metric-val" id="m-contacts">10</div><div class="metric-sub">+2 this week</div></div>
+    <div class="metric-card"><div class="metric-label">Active Flows</div><div class="metric-val" id="m-flows">2</div><div class="metric-sub">All live</div></div>
+    <div class="metric-card"><div class="metric-label">Messages Today</div><div class="metric-val" id="m-msgs">47</div><div class="metric-sub">+12 from yesterday</div></div>
+    <div class="metric-card"><div class="metric-label">Open Rate</div><div class="metric-val">84%</div><div class="metric-sub">Above average</div></div>
+  </div>
+  <div class="section-title">Quick start templates</div>
+  <div class="grid-3" style="margin-bottom:24px">
+    <div class="card" style="cursor:pointer" onclick="useTemplate('Auto-DM Links from Comments')">
+      <div style="font-weight:500;margin-bottom:6px">Auto-DM links from comments</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Send a link when people comment on your post</div>
+      <span class="tag tag-orange">Popular</span>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="useTemplate('Generate Leads with Stories')">
+      <div style="font-weight:500;margin-bottom:6px">Generate leads with stories</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Use limited-time offers in Stories to convert leads</div>
+      <span class="tag tag-blue">IG</span>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="useTemplate('Respond to All DMs')">
+      <div style="font-weight:500;margin-bottom:6px">Respond to all your DMs</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">Auto-send customized replies when people DM you</div>
+      <span class="tag tag-purple">Quick</span>
+    </div>
+  </div>
+  <div class="section-title">Recent activity</div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div class="card" style="padding:12px 16px;display:flex;align-items:center;gap:12px">
+      <span style="color:var(--color-text-secondary);font-size:18px">⚡</span>
+      <div><div style="font-size:13px;font-weight:500">Welcome Flow triggered</div><div style="font-size:12px;color:var(--color-text-secondary)">Priya Sharma subscribed · 2 min ago</div></div>
+    </div>
+    <div class="card" style="padding:12px 16px;display:flex;align-items:center;gap:12px">
+      <span style="color:var(--color-text-secondary);font-size:18px">✉</span>
+      <div><div style="font-size:13px;font-weight:500">New message from Rahul Verma</div><div style="font-size:12px;color:var(--color-text-secondary)">Inbox · 8 min ago</div></div>
+    </div>
+    <div class="card" style="padding:12px 16px;display:flex;align-items:center;gap:12px">
+      <span style="color:var(--color-text-secondary);font-size:18px">📣</span>
+      <div><div style="font-size:13px;font-weight:500">Broadcast sent to 10 contacts</div><div style="font-size:12px;color:var(--color-text-secondary)">Delivered: 9 · Failed: 1 · 1 hr ago</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-contacts" class="page">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <input class="input" style="width:240px" placeholder="Search contacts..." id="contact-search" oninput="filterContacts()">
+    <div style="display:flex;gap:8px">
+      <select class="input btn-sm" style="width:auto" onchange="filterContacts()" id="tag-filter">
+        <option value="">All Tags</option>
+        <option>Lead</option><option>Customer</option><option>VIP</option><option>New</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="openAddContact()">+ Add Contact</button>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)">
+      <div style="display:grid;grid-template-columns:36px 1fr 100px 100px 140px;gap:12px;font-size:11px;font-weight:500;color:var(--color-text-secondary)">
+        <div></div><div>Name</div><div>Phone</div><div>Status</div><div>Tags</div>
+      </div>
+    </div>
+    <div id="contacts-list" style="padding:0 16px"></div>
+  </div>
+</div>
+
+<div id="page-automation" class="page">
+  <div id="automation-list-view">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <input class="input" style="width:240px" placeholder="Search automations...">
+      <button class="btn btn-primary btn-sm" onclick="openNewFlow()">+ New Automation</button>
+    </div>
+    <div id="flows-list"></div>
+  </div>
+  <div id="flow-builder-view" style="display:none;margin:-24px">
+    <div class="builder-toolbar">
+      <button class="btn btn-sm" onclick="closeBuilder()">← Back</button>
+      <span id="builder-flow-name" style="font-weight:500;font-size:14px;margin-left:8px"></span>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="addNode()">+ Add Node</button>
+        <button class="btn btn-primary btn-sm" onclick="saveFlow()">Save Flow</button>
+        <button class="btn btn-sm" onclick="testFlow()">▶ Test</button>
+      </div>
+    </div>
+    <div style="padding:24px;background:var(--color-background-secondary);min-height:500px;overflow-y:auto" id="flow-canvas">
+      <div id="flow-nodes"></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-inbox" class="page" style="padding:0;margin:-24px">
+  <div class="inbox-layout">
+    <div class="chat-list">
+      <div style="padding:12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <input class="input" placeholder="Search..." style="font-size:12px">
+      </div>
+      <div id="chat-list-items"></div>
+    </div>
+    <div class="chat-area" id="chat-area">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--color-text-secondary)" id="no-chat-selected">
+        <div style="font-size:32px;margin-bottom:12px">💬</div>
+        <div style="font-size:14px">Select a conversation</div>
+      </div>
+      <div id="active-chat" style="display:none;flex:1;flex-direction:column;height:100%">
+        <div style="padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:10px;background:var(--color-background-primary)">
+          <div class="avatar" id="chat-avatar" style="background:#dbeafe;color:#1e40af">?</div>
+          <div><div style="font-weight:500;font-size:13px" id="chat-name">-</div><div style="font-size:11px;color:var(--color-text-secondary)" id="chat-channel">-</div></div>
+          <div style="margin-left:auto;display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="triggerAutoReply()">⚡ Auto Reply</button>
+          </div>
+        </div>
+        <div class="messages" id="messages-area"></div>
+        <div class="msg-input-bar">
+          <input class="input" id="msg-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+          <button class="btn btn-primary btn-sm" onclick="sendMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-broadcast" class="page">
+  <div id="broadcast-main">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div></div>
+      <button class="btn btn-primary btn-sm" onclick="showNewBroadcast()">+ New Broadcast</button>
+    </div>
+    <div id="broadcast-list"></div>
+  </div>
+  <div id="broadcast-compose" style="display:none">
+    <div class="card" style="max-width:520px">
+      <div style="font-size:15px;font-weight:500;margin-bottom:16px">New Broadcast</div>
+      <div class="form-row">
+        <label>Message</label>
+        <textarea class="input" id="bc-msg" rows="3" placeholder="Type your broadcast message..."></textarea>
+      </div>
+      <div class="form-row">
+        <label>Audience</label>
+        <select class="input" id="bc-audience">
+          <option value="all">All Contacts (10)</option>
+          <option value="leads">Leads only</option>
+          <option value="customers">Customers only</option>
+          <option value="vip">VIP only</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Channel</label>
+        <select class="input" id="bc-channel">
+          <option>Instagram (Simulated)</option>
+          <option>WhatsApp (Simulated)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-sm" onclick="hideBroadcast()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="sendBroadcast()">Send Broadcast</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-channels" class="page">
+  <div class="section-title" style="margin-bottom:16px">Connected Channels</div>
+  <div class="grid-2" style="max-width:600px">
+    <div class="channel-card">
+      <div class="channel-icon" style="background:#fce7f3">📸</div>
+      <div style="flex:1">
+        <div style="font-weight:500;font-size:13px">Instagram</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">@arpit.business</div>
+      </div>
+      <span class="tag tag-green">Connected</span>
+    </div>
+    <div class="channel-card">
+      <div class="channel-icon" style="background:#dcfce7">💬</div>
+      <div style="flex:1">
+        <div style="font-weight:500;font-size:13px">WhatsApp</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">+91 98765 XXXXX</div>
+      </div>
+      <span class="tag tag-green">Connected</span>
+    </div>
+  </div>
+  <div style="margin-top:24px;margin-bottom:16px" class="section-title">Add Channel</div>
+  <div class="grid-3" style="max-width:600px">
+    <div class="card" style="cursor:pointer;text-align:center" onclick="connectChannel('Telegram')">
+      <div style="font-size:24px;margin-bottom:8px">✈</div>
+      <div style="font-size:13px;font-weight:500">Telegram</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">Connect via Bot Token</div>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center" onclick="connectChannel('TikTok')">
+      <div style="font-size:24px;margin-bottom:8px">♪</div>
+      <div style="font-size:13px;font-weight:500">TikTok</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">TikTok for Business</div>
+    </div>
+    <div class="card" style="cursor:pointer;text-align:center" onclick="connectChannel('Email')">
+      <div style="font-size:24px;margin-bottom:8px">✉</div>
+      <div style="font-size:13px;font-weight:500">Email</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">SMTP / API</div>
+    </div>
+  </div>
+</div>
+
+<div id="page-settings" class="page">
+  <div class="grid-2" style="max-width:700px;align-items:start">
+    <div>
+      <div class="section-title" style="margin-bottom:12px">Account</div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-row" style="margin:0"><label>Name</label><input class="input" value="Arpit Parashar"></div>
+        <div class="form-row" style="margin:0"><label>Email</label><input class="input" value="arpit@example.com"></div>
+        <div class="form-row" style="margin:0"><label>Timezone</label><select class="input"><option>Asia/Kolkata (UTC+5:30)</option></select></div>
+        <button class="btn btn-primary btn-sm" onclick="toast('Settings saved!')">Save Changes</button>
+      </div>
+    </div>
+    <div>
+      <div class="section-title" style="margin-bottom:12px">Team Members</div>
+      <div class="card">
+        <div id="team-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px"></div>
+        <button class="btn btn-sm" onclick="addTeamMember()">+ Invite Member</button>
+      </div>
+      <div style="margin-top:16px" class="section-title">API Keys</div>
+      <div class="card">
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Webhook URL</div>
+        <div style="font-family:var(--font-mono);font-size:11px;background:var(--color-background-secondary);padding:8px;border-radius:6px;color:var(--color-text-secondary)">https://api.flowbot.app/webhook/arpit-xyz</div>
+        <button class="btn btn-sm" style="margin-top:8px" onclick="toast('API key copied!')">Copy Key</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+
+<div id="modal-container"></div>
+<div id="toast" style="display:none;position:fixed;bottom:24px;right:24px;background:#1a1a2e;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:999"></div>
+
+<script>
+const COLORS = ['#dbeafe','#fce7f3','#dcfce7','#fed7aa','#ede9fe','#fef9c3','#ffedd5','#f0fdf4','#fdf4ff','#e0f2fe'];
+const TCOLORS = ['#1e40af','#9d174d','#166534','#9a3412','#5b21b6','#713f12','#7c2d12','#14532d','#701a75','#0c4a6e'];
+
+let contacts = [
+  {id:1,name:'Priya Sharma',phone:'+91 98100 11111',tags:['Lead','New'],status:'Subscribed',color:0},
+  {id:2,name:'Rahul Verma',phone:'+91 98200 22222',tags:['Customer'],status:'Subscribed',color:1},
+  {id:3,name:'Neha Gupta',phone:'+91 98300 33333',tags:['VIP'],status:'Subscribed',color:2},
+  {id:4,name:'Amit Singh',phone:'+91 98400 44444',tags:['Lead'],status:'Visitor',color:3},
+  {id:5,name:'Pooja Mehta',phone:'+91 98500 55555',tags:['Customer','VIP'],status:'Subscribed',color:4},
+  {id:6,name:'Vikram Nair',phone:'+91 98600 66666',tags:['Lead'],status:'Visitor',color:5},
+  {id:7,name:'Sunita Rao',phone:'+91 98700 77777',tags:['New'],status:'Subscribed',color:6},
+  {id:8,name:'Deepak Kumar',phone:'+91 98800 88888',tags:['Customer'],status:'Subscribed',color:7},
+  {id:9,name:'Anjali Das',phone:'+91 98900 99999',tags:['VIP'],status:'Subscribed',color:8},
+  {id:10,name:'Rohan Joshi',phone:'+91 99000 10000',tags:['Lead'],status:'Visitor',color:9}
+];
+
+let flows = [
+  {id:1,name:'Welcome Flow',status:'live',runs:147,ctr:'12%',trigger:'Keyword: hello',modified:'2 days ago',nodes:[
+    {type:'trigger',text:'Keyword: "hello" or "hi"'},
+    {type:'message',text:'Welcome! 👋 Thanks for reaching out. How can I help you today?'},
+    {type:'condition',text:'Has tag: Customer?'},
+    {type:'message',text:'As a valued customer, here is your exclusive link: bit.ly/exclusive-offer'},
+    {type:'action',text:'Add tag: Engaged'}
+  ]},
+  {id:2,name:'Lead Capture',status:'live',runs:89,ctr:'8.5%',trigger:'Keyword: free, offer',modified:'4 days ago',nodes:[
+    {type:'trigger',text:'Keyword: "free" or "offer"'},
+    {type:'message',text:'Amazing! 🎁 I have a special freebie for you. What\'s your email so I can send it?'},
+    {type:'delay',text:'Wait 2 minutes'},
+    {type:'message',text:'Still interested? Reply YES and I\'ll send it right away!'},
+    {type:'action',text:'Add tag: Lead · Set field: interested=true'}
+  ]}
+];
+
+let conversations = contacts.slice(0,7).map((c,i)=>({
+  contactId:c.id,
+  name:c.name,
+  channel:i%2===0?'Instagram':'WhatsApp',
+  messages:[
+    {from:'in',text:'Hey, I saw your post about online business!',time:'2h ago'},
+    {from:'out',text:'Thanks for reaching out! 😊 How can I help you today?',time:'2h ago'},
+    {from:'in',text:i%3===0?'I want to know more about your course':'Can you share more details?',time:'1h ago'}
+  ]
+}));
+
+let broadcasts = [
+  {id:1,name:'Weekend Offer',msg:'Special 40% off this weekend only!',audience:'All (10)',channel:'Instagram',sent:10,delivered:9,status:'Sent',date:'Yesterday'},
+  {id:2,name:'New Content Alert',msg:'Just dropped a new video on YouTube!',audience:'Customers (3)',channel:'WhatsApp',sent:3,delivered:3,status:'Sent',date:'3 days ago'}
+];
+
+let team = [
+  {name:'Arpit Parashar',role:'Owner',email:'arpit@example.com'},
+  {name:'Riya Sharma',role:'Admin',email:'riya@example.com'}
+];
+
+let activeContact = null;
+let currentFlowId = null;
+
+function nav(page) {
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    const pages = ['dashboard','contacts','automation','inbox','broadcast','channels','settings'];
+    b.classList.toggle('active', pages[i-1]===page);
+  });
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  const titles = {dashboard:'Home',contacts:'Contacts',automation:'Automation',inbox:'Inbox',broadcast:'Broadcast',channels:'Channels',settings:'Settings'};
+  document.getElementById('page-title').textContent = titles[page]||page;
+  document.getElementById('topbar-actions').innerHTML = '';
+  if(page==='contacts') renderContacts();
+  if(page==='automation') renderFlows();
+  if(page==='inbox') renderInbox();
+  if(page==='broadcast') renderBroadcasts();
+  if(page==='settings') renderSettings();
+}
+
+function renderContacts(filter='',tagFilter='') {
+  const list = document.getElementById('contacts-list');
+  const filtered = contacts.filter(c=>{
+    const matchName = c.name.toLowerCase().includes(filter.toLowerCase());
+    const matchTag = !tagFilter || c.tags.includes(tagFilter);
+    return matchName && matchTag;
+  });
+  list.innerHTML = filtered.map(c=>`
+    <div class="contact-row">
+      <div class="avatar" style="background:${COLORS[c.color]};color:${TCOLORS[c.color]}">${c.name.split(' ').map(n=>n[0]).join('')}</div>
+      <div>
+        <div style="font-weight:500">${c.name}</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)">${c.phone}</div>
+      </div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">${c.phone.slice(-5)}</div>
+      <div><span class="tag ${c.status==='Subscribed'?'tag-green':'tag-orange'}" style="font-size:10px">${c.status}</span></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">${c.tags.map(t=>`<span class="tag tag-blue" style="font-size:10px">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function filterContacts() {
+  const q = document.getElementById('contact-search')?.value||'';
+  const t = document.getElementById('tag-filter')?.value||'';
+  renderContacts(q,t);
+}
+
+function renderFlows() {
+  document.getElementById('automation-list-view').style.display='block';
+  document.getElementById('flow-builder-view').style.display='none';
+  const list = document.getElementById('flows-list');
+  list.innerHTML = flows.map(f=>`
+    <div class="flow-row" onclick="openBuilder(${f.id})">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="badge-live">LIVE</span>
+        <span style="font-weight:500;font-size:13px">${f.name}</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">· ${f.trigger}</span>
+      </div>
+      <div class="stats-row">
+        <span>Runs: <strong>${f.runs}</strong></span>
+        <span>CTR: <strong>${f.ctr}</strong></span>
+        <span style="color:var(--color-text-secondary)">${f.modified}</span>
+        <button class="btn btn-sm" onclick="event.stopPropagation();deleteFlow(${f.id})" style="color:var(--color-text-secondary)">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openBuilder(id) {
+  currentFlowId = id;
+  const flow = flows.find(f=>f.id===id);
+  document.getElementById('automation-list-view').style.display='none';
+  document.getElementById('flow-builder-view').style.display='block';
+  document.getElementById('builder-flow-name').textContent = flow.name;
+  renderNodes(flow.nodes);
+}
+
+function renderNodes(nodes) {
+  const icons = {trigger:'⚡',message:'💬',condition:'◇',delay:'⏱',action:'🏷'};
+  const colors = {trigger:'#dbeafe',message:'#f0fdf4',condition:'#fef9c3',delay:'#fff7ed',action:'#fdf4ff'};
+  const canvas = document.getElementById('flow-nodes');
+  canvas.innerHTML = nodes.map((n,i)=>`
+    <div>
+      <div class="node" style="border-color:${n.type==='trigger'?'#2563eb':'var(--color-border-secondary)'}">
+        <div class="node-header" style="color:var(--color-text-secondary)">
+          <span>${icons[n.type]||'●'}</span>
+          <span style="text-transform:capitalize">${n.type}</span>
+          ${i>0?`<button onclick="removeNode(${i})" style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:14px">×</button>`:''}
+        </div>
+        <div class="node-body" style="font-size:13px">${n.text}</div>
+      </div>
+      ${i<nodes.length-1?'<div class="node-connector"><div class="connector-line"></div></div>':''}
+    </div>
+  `).join('');
+}
+
+function addNode() {
+  const flow = flows.find(f=>f.id===currentFlowId);
+  const types = ['message','condition','delay','action'];
+  const t = types[Math.floor(Math.random()*types.length)];
+  const defaults = {message:'Type your message here...',condition:'Check if contact has tag...',delay:'Wait 5 minutes',action:'Add tag: Engaged'};
+  flow.nodes.push({type:t, text:defaults[t]});
+  renderNodes(flow.nodes);
+  toast('Node added!');
+}
+
+function removeNode(i) {
+  const flow = flows.find(f=>f.id===currentFlowId);
+  if(i===0){toast('Cannot remove trigger node');return;}
+  flow.nodes.splice(i,1);
+  renderNodes(flow.nodes);
+}
+
+function closeBuilder() {
+  document.getElementById('automation-list-view').style.display='block';
+  document.getElementById('flow-builder-view').style.display='none';
+}
+
+function saveFlow() { toast('Flow saved successfully! ✓'); }
+
+function testFlow() {
+  const flow = flows.find(f=>f.id===currentFlowId);
+  flow.runs++;
+  document.getElementById('m-flows').textContent = flows.length;
+  toast(`Test run complete! Simulated ${flow.nodes.length} steps.`);
+  renderFlows();
+  setTimeout(()=>{
+    document.getElementById('automation-list-view').style.display='none';
+    document.getElementById('flow-builder-view').style.display='block';
+    renderNodes(flow.nodes);
+  },100);
+}
+
+function deleteFlow(id) {
+  flows = flows.filter(f=>f.id!==id);
+  document.getElementById('m-flows').textContent = flows.length;
+  renderFlows();
+  toast('Flow deleted');
+}
+
+function openNewFlow() {
+  const name = prompt('Flow name:','My New Flow');
+  if(!name) return;
+  const trigger = prompt('Keyword trigger (e.g. hello, info):','info');
+  if(!trigger) return;
+  flows.push({id:Date.now(),name,status:'live',runs:0,ctr:'0%',trigger:`Keyword: ${trigger}`,modified:'Just now',nodes:[
+    {type:'trigger',text:`Keyword: "${trigger}"`},
+    {type:'message',text:'Hello! Thanks for your message.'},
+    {type:'action',text:'Add tag: New-Lead'}
+  ]});
+  document.getElementById('m-flows').textContent = flows.length;
+  renderFlows();
+  toast('New automation created!');
+}
+
+function renderInbox() {
+  const list = document.getElementById('chat-list-items');
+  list.innerHTML = conversations.map((c,i)=>`
+    <div class="chat-item" id="ci-${i}" onclick="openChat(${i})">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" style="background:${COLORS[i%10]};color:${TCOLORS[i%10]};font-size:11px">${c.name.split(' ').map(n=>n[0]).join('')}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500">${c.name}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.messages[c.messages.length-1].text}</div>
+        </div>
+        <div><span class="dot${i%3===1?' dot-orange':''}"></span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openChat(i) {
+  document.querySelectorAll('.chat-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('ci-'+i)?.classList.add('active');
+  activeContact = i;
+  const conv = conversations[i];
+  document.getElementById('no-chat-selected').style.display='none';
+  const ac = document.getElementById('active-chat');
+  ac.style.display='flex';
+  document.getElementById('chat-name').textContent = conv.name;
+  document.getElementById('chat-channel').textContent = conv.channel+' · Simulated';
+  const initials = conv.name.split(' ').map(n=>n[0]).join('');
+  const av = document.getElementById('chat-avatar');
+  av.textContent = initials;
+  av.style.background = COLORS[i%10];
+  av.style.color = TCOLORS[i%10];
+  renderMessages(i);
+}
+
+function renderMessages(i) {
+  const msgs = conversations[i].messages;
+  const area = document.getElementById('messages-area');
+  area.innerHTML = msgs.map(m=>`<div class="msg msg-${m.from}">${m.text}<div style="font-size:10px;opacity:0.6;margin-top:3px;text-align:${m.from==='out'?'right':'left'}">${m.time}</div></div>`).join('');
+  area.scrollTop = area.scrollHeight;
+}
+
+function sendMessage() {
+  if(activeContact===null) return;
+  const inp = document.getElementById('msg-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  conversations[activeContact].messages.push({from:'out',text,time:'Just now'});
+  inp.value='';
+  renderMessages(activeContact);
+  document.getElementById('m-msgs').textContent = parseInt(document.getElementById('m-msgs').textContent)+1;
+}
+
+function triggerAutoReply() {
+  if(activeContact===null) return;
+  const replies = ['Thanks for your message! 😊','I will get back to you shortly.','Our team is here to help!','Check out our latest offer: bit.ly/offer'];
+  const r = replies[Math.floor(Math.random()*replies.length)];
+  setTimeout(()=>{
+    conversations[activeContact].messages.push({from:'in',text:r,time:'Just now'});
+    renderMessages(activeContact);
+    renderInbox();
+    document.getElementById('ci-'+activeContact)?.classList.add('active');
+  }, 800);
+  toast('⚡ Auto-reply triggered!');
+}
+
+function renderBroadcasts() {
+  document.getElementById('broadcast-main').style.display='block';
+  document.getElementById('broadcast-compose').style.display='none';
+  const list = document.getElementById('broadcast-list');
+  list.innerHTML = broadcasts.map(b=>`
+    <div class="card" style="margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-weight:500">${b.name}</div>
+        <span class="tag tag-green" style="font-size:10px">${b.status}</span>
+      </div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">${b.msg}</div>
+      <div style="display:flex;gap:16px;font-size:12px">
+        <span>Audience: <strong>${b.audience}</strong></span>
+        <span>Channel: <strong>${b.channel}</strong></span>
+        <span>Delivered: <strong>${b.delivered}/${b.sent}</strong></span>
+        <span style="color:var(--color-text-secondary)">${b.date}</span>
+      </div>
+      <div style="margin-top:10px">
+        <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(b.delivered/b.sent*100)}%"></div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showNewBroadcast() {
+  document.getElementById('broadcast-main').style.display='none';
+  document.getElementById('broadcast-compose').style.display='block';
+}
+
+function hideBroadcast() {
+  document.getElementById('broadcast-main').style.display='block';
+  document.getElementById('broadcast-compose').style.display='none';
+}
+
+function sendBroadcast() {
+  const msg = document.getElementById('bc-msg').value.trim();
+  if(!msg){toast('Please enter a message');return;}
+  const audience = document.getElementById('bc-audience');
+  const channel = document.getElementById('bc-channel').value;
+  const count = audience.value==='all'?contacts.length : audience.value==='vip'?contacts.filter(c=>c.tags.includes('VIP')).length : audience.value==='leads'?contacts.filter(c=>c.tags.includes('Lead')).length : contacts.filter(c=>c.tags.includes('Customer')).length;
+  broadcasts.unshift({id:Date.now(),name:'Broadcast '+broadcasts.length,msg,audience:audience.options[audience.selectedIndex].text,channel,sent:count,delivered:count,status:'Sent',date:'Just now'});
+  hideBroadcast();
+  renderBroadcasts();
+  toast(`Broadcast sent to ${count} contacts! 📣`);
+}
+
+function renderSettings() {
+  const tl = document.getElementById('team-list');
+  tl.innerHTML = team.map(m=>`
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" style="background:#dbeafe;color:#1e40af;font-size:11px;width:28px;height:28px">${m.name.split(' ').map(n=>n[0]).join('')}</div>
+      <div style="flex:1"><div style="font-size:13px">${m.name}</div><div style="font-size:11px;color:var(--color-text-secondary)">${m.email}</div></div>
+      <span class="tag ${m.role==='Owner'?'tag-purple':'tag-blue'}" style="font-size:10px">${m.role}</span>
+    </div>
+  `).join('');
+}
+
+function addTeamMember() {
+  const email = prompt('Team member email:','');
+  if(!email) return;
+  team.push({name:email.split('@')[0],role:'Agent',email});
+  renderSettings();
+  toast('Invitation sent!');
+}
+
+function connectChannel(ch) {
+  toast(`${ch} connection setup coming soon! (API-ready architecture in place)`);
+}
+
+function openAddContact() {
+  document.getElementById('modal-container').innerHTML = `
+    <div class="modal-overlay" onclick="closeModal(event)">
+      <div class="modal">
+        <h2>Add New Contact</h2>
+        <div class="form-row"><label>Name</label><input class="input" id="nc-name" placeholder="Full name"></div>
+        <div class="form-row"><label>Phone</label><input class="input" id="nc-phone" placeholder="+91 98xxx xxxxx"></div>
+        <div class="form-row"><label>Tags (comma separated)</label><input class="input" id="nc-tags" placeholder="Lead, New"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="addContact()">Add Contact</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function addContact() {
+  const name = document.getElementById('nc-name').value.trim();
+  const phone = document.getElementById('nc-phone').value.trim();
+  if(!name){toast('Name is required');return;}
+  const tags = document.getElementById('nc-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  contacts.push({id:Date.now(),name,phone:phone||'Not provided',tags:tags.length?tags:['New'],status:'Subscribed',color:contacts.length%10});
+  document.getElementById('m-contacts').textContent = contacts.length;
+  document.getElementById('total-contacts').textContent = contacts.length;
+  closeModal();
+  renderContacts();
+  toast('Contact added! ✓');
+}
+
+function closeModal(e) {
+  if(!e || e.target.classList.contains('modal-overlay'))
+    document.getElementById('modal-container').innerHTML='';
+}
+
+function useTemplate(name) {
+  const node_templates = {
+    'Auto-DM Links from Comments':[
+      {type:'trigger',text:'Post comment contains keyword'},
+      {type:'message',text:'Hey! Thanks for commenting 😊 Here is the link you asked for: bit.ly/your-link'},
+      {type:'action',text:'Add tag: Comment-Lead'}
+    ],
+    'Generate Leads with Stories':[
+      {type:'trigger',text:'Story reply received'},
+      {type:'message',text:'Thanks for replying to my story! 🔥 Want more exclusive content? Reply YES!'},
+      {type:'condition',text:'Reply contains "yes"?'},
+      {type:'message',text:'Amazing! Here is your exclusive freebie: bit.ly/freebie'},
+      {type:'action',text:'Add tag: Story-Lead · Set status: Subscribed'}
+    ],
+    'Respond to All DMs':[
+      {type:'trigger',text:'Any DM received'},
+      {type:'message',text:'Hey! 👋 Got your message. I respond to everything within 2 hours. Stay tuned!'},
+      {type:'action',text:'Add tag: DM-Received'}
+    ]
+  };
+  const newId = Date.now();
+  flows.push({id:newId,name,status:'live',runs:0,ctr:'0%',trigger:'Template',modified:'Just now',nodes:node_templates[name]||[]});
+  document.getElementById('m-flows').textContent = flows.length;
+  nav('automation');
+  setTimeout(()=>openBuilder(newId),50);
+  toast(`Template "${name}" added!`);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
+}
+
+nav('dashboard');
+</script>
